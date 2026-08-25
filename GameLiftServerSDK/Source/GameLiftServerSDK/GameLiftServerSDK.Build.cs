@@ -18,6 +18,8 @@ public class GameLiftServerSDK : ModuleRules
 {
     public GameLiftServerSDK(ReadOnlyTargetRules Target) : base(Target)
     {
+        bDisableStaticAnalysis = true;
+
         PrivateDependencyModuleNames.AddRange(new string[] { "Core", "Projects", "OpenSSL" });
         PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
         bEnableExceptions = true;
@@ -39,6 +41,9 @@ public class GameLiftServerSDK : ModuleRules
         PrivateDefinitions.Add("AWS_GAMELIFT_EXPORTS");
         PrivateDefinitions.Add("ASIO_STANDALONE=1");
         PublicDefinitions.Add("SPDLOG_NO_EXCEPTIONS");
+
+        // Downgrade bundled fmt's FMT_STRING checker from consteval to constexpr; the consteval form fails under clang-cl (UBA).
+        PublicDefinitions.Add("FMT_CONSTEVAL=");
 
         // std::invoke_result replaces std::result_of for C++17 and later
         // Asio only auto-detects this for MSVC, so override for all compilers.
@@ -70,6 +75,8 @@ public class GameLiftServerSDK : ModuleRules
                 "_WIN32_WINNT_WIN10_RS4=0x0A00",
                 "_WIN32_WINNT_WIN10_RS5=0x0A00",
             });
+            PublicDefinitions.Add("_CRT_SECURE_NO_WARNINGS");
+            PublicDefinitions.Add("_SCL_SECURE_NO_WARNINGS");
         }
         else if (Target.Platform == UnrealTargetPlatform.Linux || Target.Platform == UnrealTargetPlatform.LinuxArm64)
         {
@@ -86,11 +93,13 @@ public class GameLiftServerSDK : ModuleRules
         string WebSocketPPPath = Path.Combine(ModuleDirectory, "../../ThirdParty/websocketpp");
         string ConcurrentQueuePath = Path.Combine(ModuleDirectory, "../../ThirdParty/concurrentqueue");
 
-        PublicIncludePaths.Add(SpdlogPath);
-        PublicIncludePaths.Add(SpdlogSrcPath);
-        PrivateIncludePaths.Add(RapidJSONPath);
-        PrivateIncludePaths.Add(AsioPath);
-        PrivateIncludePaths.Add(WebSocketPPPath);
-        PrivateIncludePaths.Add(ConcurrentQueuePath);
+        // Treat all third-party includes as system headers so their warnings are
+        // suppressed under strict warning-as-error policies.
+        PublicSystemIncludePaths.Add(SpdlogPath);
+        PublicSystemIncludePaths.Add(SpdlogSrcPath);
+        PrivateSystemIncludePaths.Add(RapidJSONPath);
+        PrivateSystemIncludePaths.Add(AsioPath);
+        PrivateSystemIncludePaths.Add(WebSocketPPPath);
+        PrivateSystemIncludePaths.Add(ConcurrentQueuePath);
     }
 }

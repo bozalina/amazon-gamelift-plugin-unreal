@@ -13,6 +13,7 @@
 
 #include "CoreMinimal.h"
 #include "Misc/DateTime.h"
+#include <aws/gamelift/common/GameLiftErrors.h>
 
 enum class GAMELIFTSERVERSDK_API EPlayerSessionCreationPolicy
 {

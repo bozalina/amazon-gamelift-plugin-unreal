@@ -17,7 +17,16 @@
 
 #include "GameLiftMetricsTypes.h"
 
+// Wrap in UE's Windows platform-types guard: spdlog/asio pull in windows.h whose Yield/Interlocked* macros collide with UE.
+#if PLATFORM_WINDOWS
+#include "Windows/AllowWindowsPlatformTypes.h"
+#endif
+
 #include <aws/gamelift/metrics/GameLiftMetrics.h>
+
+#if PLATFORM_WINDOWS
+#include "Windows/HideWindowsPlatformTypes.h"
+#endif
 
 // Forward declarations
 struct FMetricsParameters;
